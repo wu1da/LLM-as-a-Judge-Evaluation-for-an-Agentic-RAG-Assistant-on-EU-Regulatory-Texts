@@ -25,6 +25,15 @@ def recall_at_k(index, qa, k):
     return hits / len(qa)
 
 
+def recall_at_ks(index, qa, ks=(1, 3, 5, 10)):
+    """Recall@k for several k with one search per question (top-k is a prefix of top-max)."""
+    hits = {k: 0 for k in ks}
+    for item in qa:
+        results = index.search(item["question"], max(ks))
+        for k in ks:
+            if any(is_gold(chunk, item) for _, chunk in results[:k]):
+                hits[k] += 1
+    return [round(hits[k] / len(qa), 3) for k in ks]
 
 
 def results_row(name, index, qa, ks=(1, 3, 5, 10)):
